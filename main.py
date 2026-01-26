@@ -5,6 +5,9 @@ email: k.leidorf@gmail.com
 discord: kvetos_95684
 """
 
+import string
+
+# Zdrojové texty pro analýzu
 TEXTS = [
     '''Situated about 10 miles west of Kemmerer,
     Fossil Butte is a ruggedly impressive
@@ -33,7 +36,7 @@ TEXTS = [
     garpike and stingray are also present.'''
 ]
 
-# 1. Registrovaní uživatelé
+# 1. Databáze registrovaných uživatelů
 users = {
     "bob": "123",
     "ann": "pass123",
@@ -41,12 +44,14 @@ users = {
     "liz": "pass123"
 }
 
-# 2. Vyžádání vstupu
-username = input("username:")
-password = input("password:")
 separator = "-" * 40
 
-# 3. Kontrola uživatele
+
+# 2. Autentizace uživatele
+username = input("username: ")
+password = input("password: ")
+
+# Ověření, zda uživatel existuje a heslo odpovídá
 if users.get(username) == password:
     print(separator)
     print(f"Welcome to the app, {username}")
@@ -54,22 +59,25 @@ if users.get(username) == password:
     print(separator)
 else:
     print("unregistered user, terminating the program..")
-    quit()
+    exit()
 
-# 4. Výběr textu
+
+# 3. Výběr textu k analýze
 selection = input(f"Enter a number btw. 1 and {len(TEXTS)} to select: ")
 
+# Validace vstupu: musí jít o číslo a musí být v rozsahu dostupných textů
 if not selection.isdigit():
-    print("Invalid input, terminating the program..")
-    quit()
+    print("Invalid input (not a number), terminating the program..")
+    exit()
 
-selection = int(selection)
-if not (1 <= selection <= len(TEXTS)):
+selection_int = int(selection)
+if not (1 <= selection_int <= len(TEXTS)):
     print("Number out of range, terminating the program..")
-    quit()
+    exit()
 
-# 5. Analýza textu
-chosen_text = TEXTS[selection - 1]
+
+# 4. Analýza vybraného textu
+chosen_text = TEXTS[selection_int - 1]
 words = chosen_text.split()
 
 clean_words = []
@@ -79,9 +87,15 @@ lowercase = 0
 numeric = []
 
 for word in words:
-    clean_word = word.strip(",.:;()\"")
+    # Odstranění interpunkce z obou stran slova (rozšířeno o další znaky)
+    clean_word = word.strip(string.punctuation)
+    
+    if not clean_word:
+        continue
+        
     clean_words.append(clean_word)
     
+    # Kategorizace slov na základě jejich vlastností
     if clean_word.istitle():
         titlecase += 1
     elif clean_word.isupper() and clean_word.isalpha():
@@ -91,8 +105,8 @@ for word in words:
     elif clean_word.isdigit():
         numeric.append(int(clean_word))
 
-# 6. Výpis výsledků
-print(separator)
+
+# 5. Výpis statistik
 print(f"There are {len(clean_words)} words in the selected text.")
 print(f"There are {titlecase} titlecase words.")
 print(f"There are {uppercase} uppercase words.")
@@ -101,17 +115,17 @@ print(f"There are {len(numeric)} numeric strings.")
 print(f"The sum of all the numbers {sum(numeric)}")
 print(separator)
 
-# 7. Graf četnosti délek
-# Zjistíme četnost délek slov
+
+# 6. Graf četnosti délek slov
 lengths = {}
 for word in clean_words:
     length = len(word)
     lengths[length] = lengths.get(length, 0) + 1
 
-# Výpis tabulky/grafu
 print(f"{'LEN':>3}|{'OCCURRENCES':^15}|{'NR.':<3}")
 print(separator)
 
+# Používáme sorted(), aby délky v grafu šly popořadě od nejkratší (1, 2, 3...)
 for length in sorted(lengths.keys()):
     count = lengths[length]
     stars = "*" * count
